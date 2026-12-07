@@ -1,4 +1,4 @@
-"""Build an audio-only, LGPL-2.1+ FFmpeg for PyAV wheels.
+"""Build an audio + VP8-decode-only, LGPL-2.1+ FFmpeg for PyAV wheels.
 
 This is a reduced fork of PyAV-Org/pyav-ffmpeg (tag 8.0.1-3, the build used
 for the av 16.1.0 PyPI wheels). Differences from upstream:
@@ -10,12 +10,20 @@ for the av 16.1.0 PyPI wheels). Differences from upstream:
 - Audio-only: ``--disable-everything --disable-autodetect`` plus exactly the
   components the aiortc/PyAV voice stack needs — the libopus encoder/decoder,
   the PCM A-law/mu-law and G.722 codecs, and the libavfilter pieces behind
-  PyAV's AudioResampler. No video codecs, encoders, decoders, muxers,
-  demuxers, protocols or hardware acceleration of any kind.
+  PyAV's AudioResampler.
+- Plus exactly one video component: the ``libvpx_vp8`` *decoder* (runtime
+  name ``libvpx``, which aiortc's ``Vp8Decoder`` opens by name). libvpx
+  itself is configured decode-only and VP8-only (``--disable-vp9
+  --disable-vp8-encoder``), so no video encoder of any kind and no VP9 code
+  ends up in the binaries. No other video codecs, no muxers, demuxers,
+  protocols or hardware acceleration.
 - All seven FFmpeg libraries (avcodec, avdevice, avfilter, avformat, avutil,
   swresample, swscale) are still built — PyAV links them all at import time.
 
-The only third-party library built is libopus (BSD-3-Clause).
+The only third-party libraries built are libopus (BSD-3-Clause) and libvpx
+(BSD-3-Clause plus the WebM additional IP rights grant), using upstream's
+libvpx package definition and ``patches/vpx.patch`` (shared-library
+install fixes for Windows/macOS).
 """
 
 import argparse
@@ -47,6 +55,25 @@ opus_package = Package(
     source_url="https://ftp.osuosl.org/pub/xiph/releases/opus/opus-1.6.tar.gz",
     sha256="b7637334527201fdfd6dd6a02e67aceffb0e5e60155bbd89175647a80301c92c",
     build_arguments=["--disable-doc", "--disable-extra-programs"],
+)
+
+# Upstream's libvpx package (pyav-ffmpeg 8.0.1-3), reduced to a VP8-only
+# decoder: no VP9 at all, no VP8 encoder. patches/vpx.patch is upstream's
+# (MinGW DLL + macOS install_name support for the shared build).
+vpx_package = Package(
+    name="vpx",
+    source_url="https://github.com/webmproject/libvpx/archive/refs/tags/v1.15.2.tar.gz",
+    sha256="26fcd3db88045dee380e581862a6ef106f49b74b6396ee95c2993a260b4636aa",
+    source_filename="vpx-1.15.2.tar.gz",
+    build_arguments=[
+        "--disable-vp9",
+        "--disable-vp8-encoder",
+        "--disable-examples",
+        "--disable-tools",
+        "--disable-docs",
+        "--disable-unit-tests",
+        "--disable-dependency-tracking",
+    ],
 )
 
 ffmpeg_package = Package(
@@ -174,12 +201,16 @@ def main():
         # aformat -> abuffersink, with aresample auto-inserted during format
         # negotiation.
         "--enable-filter=abuffer,abuffersink,aformat,aresample",
+        # Video receive path: VP8 decode via libvpx only (aiortc's Vp8Decoder
+        # opens the decoder by its runtime name "libvpx"). No video encoders.
+        "--enable-libvpx",
+        "--enable-decoder=libvpx_vp8",
     ]
 
     if plat == "Darwin":
         ffmpeg_package.build_arguments.append("--extra-ldflags=-Wl,-ld_classic")
 
-    packages = [opus_package, ffmpeg_package]
+    packages = [opus_package, vpx_package, ffmpeg_package]
 
     download_tars(build_tools + packages)
     for tool in build_tools:
@@ -218,6 +249,11 @@ def main():
         ):
             shutil.copy(os.path.join(mingw_bindir, name), os.path.join(dest_dir, "bin"))
 
+        # log the DLL imports so a missing MinGW runtime shows up here rather
+        # than as a delvewheel failure in the wheel job
+        for dll in sorted(glob.glob(os.path.join(dest_dir, "bin", "*.dll"))):
+            subprocess.run(["sh", "-c", f"objdump -p '{dll}' | grep 'DLL Name'"])
+
     # find libraries
     if plat == "Darwin":
         libraries = glob.glob(os.path.join(dest_dir, "lib", "*.dylib"))
@@ -233,7 +269,7 @@ def main():
     else:
         run(["strip", "-s"] + libraries)
 
-    # build output tarball; the audio-only build installs no programs, so
+    # build output tarball; the build installs no programs, so
     # bin/ may not exist on non-Windows platforms
     os.makedirs(os.path.join(dest_dir, "bin"), exist_ok=True)
     os.makedirs(output_dir, exist_ok=True)

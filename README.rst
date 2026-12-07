@@ -34,8 +34,15 @@ This fork instead builds FFmpeg 8.0.1:
   - the ``abuffer``, ``abuffersink``, ``aformat`` and ``aresample`` filters
     (the libavfilter graph behind PyAV's ``AudioResampler``).
 
-  No video codecs, no muxers/demuxers, no protocols, no devices, no hardware
-  acceleration — which also removes the H.264/H.265 patent-pool exposure of
+  On the ``video-vp8-libvpx`` branch (wheels labelled ``+lgpl.vp8.N``) the
+  build additionally contains exactly one video component: the
+  ``libvpx_vp8`` **decoder** (runtime name ``libvpx``, which aiortc's
+  ``Vp8Decoder`` opens), backed by a decode-only, VP8-only `libvpx`_ 1.15.2
+  (``--disable-vp9 --disable-vp8-encoder``; BSD-3-Clause plus the WebM IP
+  rights grant). There is no video encoder of any kind and no VP9.
+
+  No other video codecs, no muxers/demuxers, no protocols, no devices, no
+  hardware acceleration — which also removes the H.264/H.265 patent-pool exposure of
   the stock wheels entirely.
 
 All seven FFmpeg libraries (``avcodec``, ``avdevice``, ``avfilter``,
@@ -46,7 +53,9 @@ The ``av`` wheels built from these libraries carry a PEP 440 local version
 label (e.g. ``16.1.0+lgpl.audio.1``) so the build flavour is visible in
 ``pip list`` and at runtime via ``av.__version__``. Every wheel passes
 ``scripts/wheel_smoke_test.py``, which fails on GPL configure flags, on any
-available video codec, and on a broken Opus/resampler audio path.
+codec outside the expected decoder/encoder inventory (in particular any
+video encoder or VP9), on a broken Opus/resampler audio path, and on a
+failure to decode an embedded VP8 keyframe.
 
 Artifacts
 ---------
@@ -94,3 +103,4 @@ ship them as separate, replaceable files and provide access to this source.
 .. _PyAV-Org/pyav-ffmpeg: https://github.com/PyAV-Org/pyav-ffmpeg
 .. _PyAV issue #2270: https://github.com/PyAV-Org/PyAV/issues/2270
 .. _libopus: https://opus-codec.org/
+.. _libvpx: https://chromium.googlesource.com/webm/libvpx
