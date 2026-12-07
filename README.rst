@@ -79,7 +79,7 @@ Building
 
 Builds run via the ``build`` GitHub Actions workflow (``workflow_dispatch``
 only — repository write access is required to trigger it) on
-``windows-latest`` (MSYS2/MINGW64), ``macos-14`` (arm64),
+``windows-latest`` (MSYS2/MINGW64), ``macos-15`` (arm64, deployment target 14.0),
 ``macos-15-intel`` (x86_64), and ``ubuntu-24.04``/``ubuntu-24.04-arm`` (where
 FFmpeg is compiled inside the manylinux container via cibuildwheel so the
 wheels stay glibc-portable). Deliberately not built: musllinux (PySide6/Qt

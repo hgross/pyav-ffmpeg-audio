@@ -19,7 +19,7 @@ jobs:
         # Deliberately omitted upstream variant: musllinux (PySide6/Qt ship
         # no musl wheels, so ApexRelay Pilot cannot exist there).
         include:
-          - os: macos-14
+          - os: macos-15
             shell: bash
             mac_arch: arm64
           - os: macos-15-intel
@@ -45,7 +45,9 @@ jobs:
           python-version: "3.13"
       - name: Set deployment target
         if: runner.os == 'macOS'
-        # Mirrors upstream: 11.0 for Intel, 14.0 for Apple Silicon.
+        # Mirrors upstream: 11.0 for Intel, 14.0 for Apple Silicon (the arm64 leg
+        # runs on macos-15 since the macos-14 image was retired; the 14.0
+        # target keeps the macosx_14_0_arm64 wheel tag).
         run: |
           if [ "${{ matrix.mac_arch }}" = "x86_64" ]; then
             echo "MACOSX_DEPLOYMENT_TARGET=11.0" >> $GITHUB_ENV
@@ -118,7 +120,7 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - os: macos-14
+          - os: macos-15
             arch: arm64
             vendor_unix: /tmp/vendor
             tarball: ffmpeg-macos-arm64.tar.gz
