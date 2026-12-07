@@ -88,13 +88,19 @@ def main() -> int:
     check(vpx.type == "video" and "vp8" in vpx.long_name.lower(),
           f"libvpx decoder is VP8 video ({vpx.type}, {vpx.long_name!r})")
     for name, mode in (("libvpx", "w"), ("libvpx-vp9", "w"), ("libvpx-vp9", "r"),
-                       ("vp8", "r"), ("vp9", "r")):
+                       ("vp8", "w"), ("vp9", "r"), ("vp9", "w")):
         try:
             av.Codec(name, mode)
         except Exception:
             check(True, f"av.Codec({name!r}, {mode!r}) unavailable")
         else:
             check(False, f"av.Codec({name!r}, {mode!r}) unavailable")
+    # PyAV falls back from an unknown codec name to the codec *ID*, so "vp8"
+    # (the native FFmpeg decoder, absent from codecs_available above) resolves
+    # to whatever decoder serves AV_CODEC_ID_VP8 -- which must be libvpx.
+    vp8_by_id = av.Codec("vp8", "r")
+    check(vp8_by_id.name == "libvpx",
+          f"VP8 codec id decodes via libvpx only (got {vp8_by_id.name!r})")
 
     # --- the exact voice path used by ApexRelay Pilot + aiortc ------------
     # 20 ms of 440 Hz s16 mono at 48 kHz, as produced by the Pilot microphone track.
