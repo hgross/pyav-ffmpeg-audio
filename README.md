@@ -1,9 +1,15 @@
 # wheels branch
 
-Prebuilt `av` (PyAV 16.1.0) wheels linked against the **audio-only,
-LGPL-2.1-or-later FFmpeg 8.0.1** built by this repository (see the `audio-lgpl`
-branch for the build recipe and the releases for the FFmpeg dev tarballs and
-the matching FFmpeg/libopus source archives).
+Prebuilt `av` (PyAV 16.1.0) wheels linked against the **LGPL-2.1-or-later
+FFmpeg 8.0.1** built by this repository, in two flavours:
+
+- `+lgpl.audio.N` — audio-only (build recipe: the `audio-lgpl` branch);
+- `+lgpl.vp8.N` — the same audio build plus exactly one video component, the
+  decode-only libvpx VP8 decoder (`libvpx_vp8`, runtime name `libvpx`); no
+  video encoder, no VP9 (build recipe: the `video-vp8-libvpx` branch).
+
+See the releases for the FFmpeg dev tarballs and the matching
+FFmpeg/libopus/libvpx source archives.
 
 The wheels live on a git branch rather than as release assets because GitHub
 release asset names mangle the `+` of PEP 440 local versions.
@@ -22,6 +28,13 @@ av = [
 ]
 ```
 
-Built by the `build` workflow (win_amd64/macosx_14_0_arm64: run 28967206168; macosx_11_0_x86_64/manylinux_2_28: run 28974964723); every wheel passed
-`scripts/wheel_smoke_test.py` (no GPL configure flags, no video codecs,
-working libopus/resampler audio path). Integrity: see `SHA256SUMS`.
+Built by the `build` workflow. `+lgpl.audio.1`: win_amd64/macosx_14_0_arm64
+from run 28967206168, macosx_11_0_x86_64/manylinux_2_28 from run 28974964723;
+every wheel passed that branch's `scripts/wheel_smoke_test.py` (no GPL
+configure flags, no video codecs, working libopus/resampler audio path).
+`+lgpl.vp8.1`: all ten wheels from run 47948255835 (attempt 2), commit
+`c94fda67e7811fd247a85ec25f780fba8acca207` on `video-vp8-libvpx`; every wheel
+passed that branch's smoke test (no GPL configure flags, exact codec
+inventory — the libvpx VP8 decoder is the only video codec and there is no
+video encoder — working libopus/resampler audio path, an embedded VP8
+keyframe decoding through libvpx + swscale). Integrity: see `SHA256SUMS`.
