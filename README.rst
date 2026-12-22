@@ -19,7 +19,7 @@ but linking GPL x264/x265 makes the combined distribution effectively GPL
 regardless of the label (see `PyAV issue #2270`_). That makes the stock
 wheels unusable inside proprietary applications.
 
-This fork instead builds FFmpeg 8.0.1:
+This fork instead builds FFmpeg 8.0.3:
 
 - **without** ``--enable-gpl``, **without** ``--enable-version3``, and
   **without** upstream's configure-relabelling patch — the resulting
@@ -37,7 +37,7 @@ This fork instead builds FFmpeg 8.0.1:
   On the ``video-vp8-libvpx`` branch (wheels labelled ``+lgpl.vp8.N``) the
   build additionally contains exactly one video component: the
   ``libvpx_vp8`` **decoder** (runtime name ``libvpx``, which aiortc's
-  ``Vp8Decoder`` opens), backed by a decode-only, VP8-only `libvpx`_ 1.15.2
+  ``Vp8Decoder`` opens), backed by a decode-only, VP8-only `libvpx`_ 1.17.0
   (``--disable-vp9 --disable-vp8-encoder``; BSD-3-Clause plus the WebM IP
   rights grant). There is no video encoder of any kind and no VP9.
 
@@ -69,7 +69,7 @@ GitHub releases on this repository contain:
 - ``av-16.1.0+*.whl`` — PyAV wheels (CPython 3.12/3.13; Windows x64, macOS
   arm64 + x86_64, Linux manylinux x86_64/aarch64) built against those
   libraries,
-- the **exact source tarballs** (``ffmpeg-8.0.1.tar.xz``, ``opus-1.6.tar.gz``)
+- the **exact source tarballs** (``ffmpeg-8.0.3.tar.xz``, ``opus-1.6.1.tar.gz``)
   used for the binaries, for LGPL source-availability purposes. The complete
   build configuration is this repository itself (see
   ``scripts/build-ffmpeg.py`` for the configure line).

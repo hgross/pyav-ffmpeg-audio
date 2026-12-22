@@ -52,8 +52,8 @@ def calculate_sha256(filename: str) -> str:
 
 opus_package = Package(
     name="opus",
-    source_url="https://ftp.osuosl.org/pub/xiph/releases/opus/opus-1.6.tar.gz",
-    sha256="b7637334527201fdfd6dd6a02e67aceffb0e5e60155bbd89175647a80301c92c",
+    source_url="https://ftp.osuosl.org/pub/xiph/releases/opus/opus-1.6.1.tar.gz",
+    sha256="6ffcb593207be92584df15b32466ed64bbec99109f007c82205f0194572411a1",
     build_arguments=["--disable-doc", "--disable-extra-programs"],
 )
 
@@ -62,9 +62,9 @@ opus_package = Package(
 # (MinGW DLL + macOS install_name support for the shared build).
 vpx_package = Package(
     name="vpx",
-    source_url="https://github.com/webmproject/libvpx/archive/refs/tags/v1.15.2.tar.gz",
-    sha256="26fcd3db88045dee380e581862a6ef106f49b74b6396ee95c2993a260b4636aa",
-    source_filename="vpx-1.15.2.tar.gz",
+    source_url="https://github.com/webmproject/libvpx/archive/refs/tags/v1.17.0.tar.gz",
+    sha256="1020f184046187baa2985dbde38e0691f49c44088bca7a1842b0236c6081dc0a",
+    source_filename="vpx-1.17.0.tar.gz",
     build_arguments=[
         "--disable-vp9",
         "--disable-vp8-encoder",
@@ -78,8 +78,8 @@ vpx_package = Package(
 
 ffmpeg_package = Package(
     name="ffmpeg",
-    source_url="https://ffmpeg.org/releases/ffmpeg-8.0.1.tar.xz",
-    sha256="05ee0b03119b45c0bdb4df654b96802e909e0a752f72e4fe3794f487229e5a41",
+    source_url="https://ffmpeg.org/releases/ffmpeg-8.0.3.tar.xz",
+    sha256="6136812ea6d4e68bdba27e33c2a94382711cdf4f8602ffef056ff792bd6f9818",
     build_arguments=[],
     build_parallel=plat != "Windows",
 )
