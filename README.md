@@ -1,7 +1,7 @@
 # wheels branch
 
 Prebuilt `av` (PyAV 16.1.0) wheels linked against the **LGPL-2.1-or-later
-FFmpeg 8.0.1** built by this repository, in two flavours:
+FFmpeg 8.0** built by this repository, in two flavours:
 
 - `+lgpl.audio.N` — audio-only (build recipe: the `audio-lgpl` branch);
 - `+lgpl.vp8.N` — the same audio build plus exactly one video component, the
@@ -37,4 +37,7 @@ configure flags, no video codecs, working libopus/resampler audio path).
 passed that branch's smoke test (no GPL configure flags, exact codec
 inventory — the libvpx VP8 decoder is the only video codec and there is no
 video encoder — working libopus/resampler audio path, an embedded VP8
-keyframe decoding through libvpx + swscale). Integrity: see `SHA256SUMS`.
+keyframe decoding through libvpx + swscale). `+lgpl.vp8.2`: FFmpeg 8.0.3,
+libvpx 1.17.0, libopus 1.6.1, commit `50cfa3bba111d8006c0d262edcf5f724a03e74e4`,
+from run 51126756511, except macosx_14_0_arm64 from run 51269709190 (same build
+scripts, one-job workflow); same smoke test. Integrity: see `SHA256SUMS`.
