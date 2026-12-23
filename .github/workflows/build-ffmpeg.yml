@@ -8,7 +8,7 @@ on:
       local_version:
         description: "PEP 440 local version label appended to the av wheel version (av 16.1.0+<label>)"
         required: false
-        default: "lgpl.vp8.1"
+        default: "lgpl.vp8.2"
 
 jobs:
   build-ffmpeg:
@@ -176,7 +176,7 @@ jobs:
       - name: Stamp wheel local version
         shell: bash
         env:
-          LOCAL_VERSION: ${{ inputs.local_version || 'lgpl.vp8.1' }}
+          LOCAL_VERSION: ${{ inputs.local_version || 'lgpl.vp8.2' }}
         run: |
           python - <<'EOF'
           import os
